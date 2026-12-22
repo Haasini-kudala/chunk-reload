@@ -10,6 +10,7 @@ const nodeCmd = process.execPath;
 
 const cases = [
   { name: "no-vite", vite: null },
+  { name: "vue-router-4", vueRouter: true, dependencies: ["vue-router@4"] },
   { name: "vite-5", vite: "5" },
   { name: "vite-6", vite: "6" },
   { name: "vite-7", vite: "7" },
@@ -62,36 +63,61 @@ try {
       shell: process.platform === "win32",
     });
 
-    // Both entrypoints must import cleanly in Node without a window global.
+    // These entrypoints must import cleanly in Node without a window global.
+    const ssrCheck = [
+      'import { installChunkReload } from "chunk-reload";',
+      'import "chunk-reload/install";',
+      'const off = installChunkReload();',
+      'if (typeof off !== "function") throw new Error("expected noop uninstall function");',
+      "off();",
+    ];
+    if (scenario.name === "no-vite") {
+      ssrCheck.push(
+        'import assert from "node:assert/strict";',
+        'assert.throws(() => import.meta.resolve("vue-router"), { code: "ERR_MODULE_NOT_FOUND" });',
+      );
+    }
+    if (scenario.vueRouter) {
+      ssrCheck.push(
+        'import { createMemoryHistory, createRouter } from "vue-router";',
+        'import { installVueRouterChunkReload } from "chunk-reload/vue";',
+        "const router = createRouter({ history: createMemoryHistory(), routes: [] });",
+        'router.onError = () => { throw new Error("unexpected Vue Router subscription during SSR"); };',
+        "const offVue = installVueRouterChunkReload(router);",
+        "offVue();",
+      );
+    }
     execFileSync(
       nodeCmd,
-      [
-        "--input-type=module",
-        "-e",
-        [
-          'import { installChunkReload } from "chunk-reload";',
-          'import "chunk-reload/install";',
-          'const off = installChunkReload();',
-          'if (typeof off !== "function") throw new Error("expected noop uninstall function");',
-          "off();",
-        ].join("\n"),
-      ],
+      ["--input-type=module", "-e", ssrCheck.join("\n")],
       { cwd: dir, stdio: "inherit" },
     );
 
     if (!scenario.vite) {
       // Type-check the package exports with skipLibCheck off and no Vite installed.
-      const webpackCheck = scenario.bundler
-        ? [
-            `import type { Configuration } from "${scenario.bundler}";`,
-            'import { chunkReloadWebpackPlugin } from "chunk-reload/webpack";',
-            'const config: Configuration = { plugins: [chunkReloadWebpackPlugin()] };',
-          ].join("\n")
-        : "";
-      writeFileSync(
-        join(dir, "check.ts"),
-        'import { installChunkReload } from "chunk-reload";\nconst stop: () => void = installChunkReload();\nstop();\n' + webpackCheck,
-      );
+      const typeCheck = [
+        'import { installChunkReload } from "chunk-reload";',
+        "const stop: () => void = installChunkReload();",
+        "stop();",
+      ];
+      if (scenario.bundler) {
+        typeCheck.push(
+          `import type { Configuration } from "${scenario.bundler}";`,
+          'import { chunkReloadWebpackPlugin } from "chunk-reload/webpack";',
+          'const config: Configuration = { plugins: [chunkReloadWebpackPlugin()] };',
+        );
+      }
+      if (scenario.vueRouter) {
+        typeCheck.push(
+          'import type { Router } from "vue-router";',
+          'import { installVueRouterChunkReload } from "chunk-reload/vue";',
+          "declare const router: Router;",
+          "const stopVue: () => void = installVueRouterChunkReload(router);",
+          "stopVue();",
+          "installVueRouterChunkReload(router, { onBeforeReload() {} });",
+        );
+      }
+      writeFileSync(join(dir, "check.ts"), typeCheck.join("\n"));
       writeFileSync(
         join(dir, "tsconfig.json"),
         JSON.stringify(
