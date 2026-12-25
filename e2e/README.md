@@ -30,3 +30,9 @@ The Vite deploy-swap fixture builds two real production bundles using
 the stale hashed chunk's 404 and `vite:preloadError`, one reload into the new
 deploy ID, a successful retry, and a subsequent genuinely missing chunk
 that reaches the app's error handler without reloading again.
+
+The Service Worker fixture opens cached HTML, makes its old lazy chunk return
+404, and stages a new worker in the waiting state. It verifies that
+`chunk-reload/sw` checks for updates, sends `SKIP_WAITING`, and reloads once.
+The activated worker serves the new chunk from its cache. A second chunk
+failure reaches the page without another update check or reload.

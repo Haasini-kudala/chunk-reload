@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="deploy-id" content="__DEPLOY_ID__">
+    <title>Service Worker chunk recovery</title>
+  </head>
+  <body>
+    <button id="load">Load chunk</button>
+    <button id="missing">Load missing chunk</button>
+    <output></output>
+    <script type="module">
+      import { installServiceWorkerChunkReload } from "/chunk-reload/sw.js";
+
+      installServiceWorkerChunkReload();
+      const deploy = document.querySelector('meta[name="deploy-id"]').content;
+      document.querySelector("#load").onclick = async () => {
+        const chunk = await import(`/chunk-${deploy}.js`);
+        document.querySelector("output").textContent = chunk.default;
+      };
+      document.querySelector("#missing").onclick = async () => {
+        await import("/missing.js");
+      };
+      document.body.dataset.ready = "true";
+    </script>
+  </body>
+</html>
