@@ -9,5 +9,6 @@ This repo is ready for coding agents.
 - Keep changes small.
 - A pull request should say what changed and how it was tested.
 - Issues and pull requests: https://github.com/jeeem/chunk-reload
+- Sister repo under the same maintainer and rules: https://github.com/jeeem/module-script-html (open good first issues: https://github.com/jeeem/module-script-html/issues)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

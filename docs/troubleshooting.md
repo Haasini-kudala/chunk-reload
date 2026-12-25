@@ -3,7 +3,7 @@
 This guide covers the browser-specific questions people ask when adopting
 `chunk-reload`: why a tab sometimes reloads only once, what happens when
 `sessionStorage` is blocked, how Safari's back/forward cache interacts with a
-deploy, and how to verify recovery locally.
+deploy, and how to verify recovery locally. For logging recovered chunk errors with your own logger, see the [error monitoring guide](error-monitoring.md).
 
 ## Why a tab reloads only once per deploy
 
@@ -58,6 +58,10 @@ The one-reload guard still applies, so a tab that already reloaded once will not
 reload again for the same failure.
 
 ## Testing recovery locally
+
+If a framework shows its fallback without a reload, it may have caught the error
+before the global listener saw it. See [forwarding caught chunk errors](caught-errors.md)
+for tested React, Vue Router, and Angular examples.
 
 ### With the bundled demo
 

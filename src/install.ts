@@ -92,7 +92,20 @@ function previousDeployId(): string | null {
   return null;
 }
 
-export function reloadOnce(error: unknown, options?: ChunkReloadOptions): boolean {
+/** @internal Not part of the public API. Used by chunk-reload/react. */
+export interface ReloadOnceOverrides {
+  /** Deploy ID to record as `next` instead of reading the meta tag or window global. */
+  deployId?: string;
+  /** sessionStorage key for the one-reload guard. Defaults to `chunk-reload:once`. */
+  storageKey?: string;
+}
+
+/** @internal Not part of the public API. Used by chunk-reload/react. */
+export function reloadOnce(
+  error: unknown,
+  options?: ChunkReloadOptions,
+  overrides?: ReloadOnceOverrides,
+): boolean {
   if (!isChunkLoadFailure(error)) {
     try {
       if (options?.match?.(error) !== true) return false;
@@ -103,11 +116,12 @@ export function reloadOnce(error: unknown, options?: ChunkReloadOptions): boolea
   let previous: string | null;
   let next: string | null;
   try {
-    if (sessionStorage.getItem(ONCE_KEY)) return false;
+    const onceKey = overrides?.storageKey || ONCE_KEY;
+    if (sessionStorage.getItem(onceKey)) return false;
     previous = previousDeployId();
-    next = readDeployId();
+    next = overrides?.deployId?.trim() || readDeployId();
     sessionStorage.setItem(DEPLOY_KEY, JSON.stringify({ previous, next }));
-    sessionStorage.setItem(ONCE_KEY, "1");
+    sessionStorage.setItem(onceKey, "1");
   } catch {
     return false;
   }

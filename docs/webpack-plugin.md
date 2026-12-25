@@ -2,8 +2,8 @@
 
 Use the plugin in your browser build to install the reload listener before
 your app starts and stamp the generated HTML with a deploy ID. Both bundlers
-use the same plugin from `chunk-reload/webpack`. You need a version of
-`chunk-reload` that exports this subpath.
+use the same compiler hooks, with a Webpack factory from `chunk-reload/webpack`
+and a named Rspack plugin from `chunk-reload/rspack`.
 
 ## Webpack 5
 
@@ -29,14 +29,18 @@ In `rspack.config.mjs`, use Rspack's built-in HTML plugin instead:
 
 ```js
 import { HtmlRspackPlugin } from "@rspack/core"
-import { chunkReloadWebpackPlugin } from "chunk-reload/webpack"
+import { ChunkReloadRspackPlugin } from "chunk-reload/rspack"
 
 export default {
   mode: "production",
   entry: "./src/index.js",
-  plugins: [new HtmlRspackPlugin(), chunkReloadWebpackPlugin()],
+  plugins: [new HtmlRspackPlugin(), new ChunkReloadRspackPlugin()],
 }
 ```
+
+The existing `chunkReloadWebpackPlugin()` import from `chunk-reload/webpack`
+continues to work with Rspack. Both entry points share the same implementation
+and options. The `@rspack/core` peer dependency remains optional.
 
 After either build, open `dist/index.html`. Its head should contain a
 `<meta name="deploy-id">` tag with the compilation hash as its content.
@@ -52,7 +56,8 @@ After either build, open `dist/index.html`. Its head should contain a
 When moving from manual setup, remove the old meta tag if the HTML plugin is
 generating it. Remove your installer import or `installChunkReload()` call if
 the plugin is adding the listener. To keep custom listener options, use
-`chunkReloadWebpackPlugin({ install: false })` and keep your manual call.
+`chunkReloadWebpackPlugin({ install: false })` or
+`new ChunkReloadRspackPlugin({ install: false })` and keep your manual call.
 
 Without either supported HTML plugin, the installer is still prepended by
 default, but no tag is generated. Supply the deploy ID in the HTML your

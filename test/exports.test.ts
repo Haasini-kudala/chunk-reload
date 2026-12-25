@@ -29,3 +29,14 @@ test("only the public install entry is declared side-effectful", () => {
 
   assert.deepEqual(packageJson.sideEffects, [packageJson.exports["./install"].import]);
 });
+
+test("the react subpath is exported with types and react stays an optional peer", () => {
+  const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+
+  assert.deepEqual(packageJson.exports["./react"], {
+    types: "./dist/react.d.ts",
+    import: "./dist/react.js",
+  });
+  assert.equal(packageJson.peerDependenciesMeta.react.optional, true);
+  assert.equal(packageJson.dependencies, undefined);
+});

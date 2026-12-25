@@ -1,6 +1,6 @@
 {
   "name": "chunk-reload",
-  "version": "0.1.1",
+  "version": "0.8.0",
   "description": "Reload a browser tab once when a JavaScript chunk 404s after a deploy.",
   "type": "module",
   "license": "MIT",
@@ -14,7 +14,21 @@
     "dynamic-import",
     "turbopack",
     "nextjs",
-    "vite-preload-error"
+    "vite-preload-error",
+    "rspack",
+    "esbuild",
+    "vue",
+    "vue-router",
+    "react",
+    "react-router",
+    "tanstack-router",
+    "angular",
+    "svelte",
+    "sveltekit",
+    "nuxt",
+    "version-check",
+    "service-worker",
+    "workbox"
   ],
   "repository": {
     "type": "git",
@@ -41,9 +55,61 @@
       "types": "./dist/webpack.d.ts",
       "import": "./dist/webpack.js"
     },
+    "./rspack": {
+      "types": "./dist/rspack.d.ts",
+      "import": "./dist/rspack.js"
+    },
+    "./esbuild": {
+      "types": "./dist/esbuild.d.ts",
+      "import": "./dist/esbuild.js"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts",
+      "import": "./dist/svelte.js"
+    },
     "./vue": {
       "types": "./dist/vue.d.ts",
       "import": "./dist/vue.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./react-router": {
+      "types": "./dist/react-router.d.ts",
+      "import": "./dist/react-router.js"
+    },
+    "./tanstack-router": {
+      "types": "./dist/tanstack-router.d.ts",
+      "import": "./dist/tanstack-router.js"
+    },
+    "./version": {
+      "types": "./dist/version.d.ts",
+      "import": "./dist/version.js"
+    },
+    "./sw": {
+      "types": "./dist/sw.d.ts",
+      "import": "./dist/sw.js"
+    },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "import": "./dist/next.js"
+    },
+    "./angular": {
+      "types": "./dist/angular.d.ts",
+      "import": "./dist/angular.js"
+    },
+    "./nuxt": {
+      "types": "./dist/nuxt.d.ts",
+      "import": "./dist/nuxt.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "next": ["dist/next.d.ts"],
+      "nuxt": ["dist/nuxt.d.ts"],
+      "esbuild": ["dist/esbuild.d.ts"],
+      "rspack": ["dist/rspack.d.ts"]
     }
   },
   "sideEffects": [
@@ -63,6 +129,11 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "@types/react": "^18.3.33",
+    "@types/react-test-renderer": "^18.3.2",
+    "esbuild": "^0.28.2",
+    "react": "^18.3.1",
+    "react-test-renderer": "^18.3.1",
     "typescript": "^5.7.2",
     "vite": "^7.3.8"
   },
@@ -71,7 +142,11 @@
     "webpack": "^5.0.0",
     "html-webpack-plugin": "^5.0.0",
     "@rspack/core": "^1.7.12 || ^2.0.0",
-    "vue-router": ">=4.0.0"
+    "esbuild": ">=0.17.0",
+    "vue-router": ">=4.0.0",
+    "react": ">=18.0.0",
+    "next": "*",
+    "@angular/core": "*"
   },
   "peerDependenciesMeta": {
     "vite": {
@@ -86,7 +161,19 @@
     "@rspack/core": {
       "optional": true
     },
+    "esbuild": {
+      "optional": true
+    },
     "vue-router": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    },
+    "@angular/core": {
       "optional": true
     }
   }
