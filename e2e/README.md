@@ -20,7 +20,9 @@ visit must recover on one reload, while a persistent 404 must reach the app's
 error handler instead of reloading again. No browser dependencies are needed
 for the root `npm test`.
 
-The Webpack fixture builds production bundles with `chunk-reload/webpack` and
-`html-webpack-plugin`, then switches a local server from one output directory
-to the other. It checks the actual 404, the one reload and successful retry,
-and separately tests a chunk missing from the same deploy on both attempts.
+The shared fixture builds production bundles with `chunk-reload/webpack` and
+`html-webpack-plugin`, or `chunk-reload/rspack` and `HtmlRspackPlugin`. Each
+build uses a distinct content-hashed lazy chunk and deploy ID. The tests
+switch a local server between the output directories and check the actual
+404, the one reload, and the successful retry. They also check that a
+chunk missing on both attempts does not trigger a second reload.
