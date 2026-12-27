@@ -3,14 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "npm --prefix .. run build && vite build app && playwright test",
+    "test": "npm --prefix .. run build && vite build app && vite build react-app --base /react/ --outDir ../app/dist/react && playwright test",
     "serve": "vite preview app --host 127.0.0.1 --port 4173 --strictPort"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
     "@rspack/core": "2.3.7",
     "chunk-reload": "file:..",
+    "esbuild": "0.28.2",
     "html-webpack-plugin": "5.6.8",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
     "vite": "7.3.8",
     "webpack": "5.114.2"
   }
