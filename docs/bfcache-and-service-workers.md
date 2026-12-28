@@ -17,12 +17,12 @@ an app so a single reload recovers cleanly.
 When a chunk-load failure reaches `window` as `error`, `unhandledrejection`, or
 `vite:preloadError`, `chunk-reload` checks `sessionStorage`:
 
-- If `chunk-reload:once` is not set, it writes `chunk-reload:deploy`, sets
+- If `chunk-reload:once` is not set, it writes `chunk-reload:deploy`, records the
+  current deploy ID in `chunk-reload:seen` when present, sets
   `chunk-reload:once` to `1`, and calls `location.reload()`.
-- If `chunk-reload:once` is already set and the current deploy ID is unchanged
-  (or absent), it does nothing, so the tab never reloads in a loop.
-- If the current deploy ID is non-empty and differs from the ID recorded at the
-  last reload, one fresh reload is allowed for that deploy.
+- If `chunk-reload:once` is already set, it reloads only when the current deploy
+  ID is non-empty and not already in `chunk-reload:seen` (one reload per new
+  deploy ID, never twice for the same ID). Absent or already-seen IDs stay blocked.
 
 Both keys live in `sessionStorage`, which belongs to the tab and survives
 reloads and bfcache restores within that tab. See the

@@ -90,4 +90,5 @@ and installer calls untouched.
 3. In the same tab, inspect `sessionStorage.getItem("chunk-reload:once")`
    (it should be `"1"`). Trigger the missing import again while the deploy ID
    is unchanged. The failure is still visible, but there should be no second
-   reload. A later page with a new deploy ID is allowed one fresh reload.
+   reload. A later page with a new deploy ID is allowed one fresh reload; the
+   same ID never reloads twice in that tab.

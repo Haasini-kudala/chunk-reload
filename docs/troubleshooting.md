@@ -11,7 +11,7 @@ After a deploy, a tab that is still running the old build may request a hashed
 chunk that no longer exists. The listener catches that chunk-load failure and
 reloads the page once, so the new HTML and chunks are fetched.
 
-Before reloading, it writes two entries to `sessionStorage`:
+Before reloading, it writes these `sessionStorage` entries:
 
 - `chunk-reload:deploy` holds a JSON object with the previous and current deploy
   IDs, for example `{"previous":"2026-12-16.1","next":"2026-12-16.2"}`. The
@@ -19,15 +19,14 @@ Before reloading, it writes two entries to `sessionStorage`:
   `window.__CHUNK_RELOAD_DEPLOY_ID`; if neither is present or the value is blank,
   `next` is `null`.
 - `chunk-reload:once` is set to `1`.
+- `chunk-reload:seen` holds a short JSON array of deploy IDs this tab has already
+  reloaded for (capped at 10). A non-empty current ID unlocks one reload only
+  when it is not already in that list.
 
-If `chunk-reload:once` is already set and the current deploy ID is unchanged (or
-absent), later chunk failures are ignored. That prevents an infinite reload loop
-when the new page also fails to load.
-
-When `<meta name="deploy-id">` (or `window.__CHUNK_RELOAD_DEPLOY_ID`) changes to
-a new non-empty value after a reload, the tab is allowed one fresh reload for
-that deploy. The once flag stays set; the new ID is what unlocks recovery. If no
-deploy ID is configured, the guard stays one reload per tab session.
+One reload per new deploy ID: the same ID never reloads twice in the same tab,
+so alternating blue/green IDs cannot loop. If no deploy ID is configured, the
+guard stays one reload per tab session. A corrupt `chunk-reload:seen` value
+fails closed (no extra reload) while the once flag is set.
 
 ## Private browsing and blocked sessionStorage
 

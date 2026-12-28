@@ -44,5 +44,6 @@ new deploy ID, and then a persistent miss on that same deploy that reaches the
 app's error handler without reloading again.
 
 `chunk-reload.spec.js` also covers multi-deploy transitions with injected
-`<meta name="deploy-id">` values (deploy-1 to deploy-2 to deploy-3) and confirms
-an unchanged deploy ID still blocks a second reload.
+`<meta name="deploy-id">` values (deploy-1 to deploy-2 to deploy-3), confirms an
+unchanged deploy ID still blocks a second reload, and checks that a v1 to v2 to
+v1 blue/green ping-pong stops after two reloads.
