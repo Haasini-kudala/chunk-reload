@@ -66,7 +66,9 @@ test("custom match reloads, and an already-spent guard is respected", t => {
   const page = browser(t);
   const custom = new Error("bundle missing");
   const options = { match: (error: unknown) => error === custom };
+  // Same deploy ID as the window global: the once flag must block a second reload.
   page.data.set("chunk-reload:once", "1");
+  page.data.set("chunk-reload:deploy", JSON.stringify({ previous: null, next: "new" }));
   assert.equal(handleTanStackRouterChunkError(custom, options), false);
   page.data.clear();
   assert.equal(handleTanStackRouterChunkError(custom, options), true);

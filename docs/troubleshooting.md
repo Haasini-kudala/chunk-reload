@@ -20,15 +20,14 @@ Before reloading, it writes two entries to `sessionStorage`:
   `next` is `null`.
 - `chunk-reload:once` is set to `1`.
 
-If `chunk-reload:once` is already set, later chunk failures are ignored. That is
-what prevents an infinite reload loop when the new page also fails to load.
+If `chunk-reload:once` is already set and the current deploy ID is unchanged (or
+absent), later chunk failures are ignored. That prevents an infinite reload loop
+when the new page also fails to load.
 
-The deploy record is replaced on each reload, but the once flag is not reset by a
-new deploy ID. In v0 this means one reload per tab: a tab that already reloaded
-once will not auto-reload again for a later deploy while the flag is still set.
-To exercise the next deploy in the same tab, clear the key in DevTools
-(Application -> Session Storage -> clear `chunk-reload:once`) or reopen the tab.
-This is the documented "one reload per tab" behaviour of v0.
+When `<meta name="deploy-id">` (or `window.__CHUNK_RELOAD_DEPLOY_ID`) changes to
+a new non-empty value after a reload, the tab is allowed one fresh reload for
+that deploy. The once flag stays set; the new ID is what unlocks recovery. If no
+deploy ID is configured, the guard stays one reload per tab session.
 
 ## Private browsing and blocked sessionStorage
 

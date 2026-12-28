@@ -100,9 +100,11 @@ both still reloads the page once. Only the listener that starts the reload runs 
 
 ## Identify the deployment
 
-A deploy ID records which build was running. It is optional, and changing it does
-not clear the one-reload guard. Set `DEPLOY_ID` in CI to a commit SHA or release ID
-when you run `nuxt build`, and render it as a meta tag from `nuxt.config.ts`:
+A deploy ID records which build was running. It is optional. When it changes to a
+new non-empty value, the tab is allowed one fresh reload for that deploy; the same
+ID (or no ID) still enforces one reload per tab session. Set `DEPLOY_ID` in CI to a
+commit SHA or release ID when you run `nuxt build`, and render it as a meta tag
+from `nuxt.config.ts`:
 
 ```ts
 const deployId = process.env.DEPLOY_ID

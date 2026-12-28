@@ -108,7 +108,7 @@ in place of the example:
 
 Alternatively, set `window.__CHUNK_RELOAD_DEPLOY_ID` before the app starts.
 A non-empty meta tag takes precedence over the window global. The ID records
-which build was running; changing it does not clear the one-reload guard.
+which build was running; a new non-empty ID allows one fresh reload for that deploy.
 
 ## Use with SSR
 

@@ -88,6 +88,6 @@ and installer calls untouched.
    entry script. Trigger the dynamic import and let the rejection reach the
    window. The tab should reload once.
 3. In the same tab, inspect `sessionStorage.getItem("chunk-reload:once")`
-   (it should be `"1"`). Trigger the missing import again. The failure is
-   still visible, but there should be no second reload. A new deploy ID
-   does not clear that guard.
+   (it should be `"1"`). Trigger the missing import again while the deploy ID
+   is unchanged. The failure is still visible, but there should be no second
+   reload. A later page with a new deploy ID is allowed one fresh reload.

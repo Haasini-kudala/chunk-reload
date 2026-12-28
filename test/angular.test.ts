@@ -64,7 +64,9 @@ test("custom match sees the Zone rejection; an already-spent global guard is res
   const page = browser(t);
   const custom = new Error("custom asset failure");
   const handler = createAngularChunkErrorHandler({ match: e => e === custom, onError: () => {} });
+  // Same deploy ID as the window global: the once flag must block a second reload.
   page.data.set("chunk-reload:once", "1");
+  page.data.set("chunk-reload:deploy", JSON.stringify({ previous: null, next: "new" }));
   handler.handleError({ rejection: custom });
   assert.equal(page.reloads, 0);
   page.data.clear();

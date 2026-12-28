@@ -109,13 +109,31 @@ test("a stale document restored by Back recovers once after deploy", async ({ pa
     expect(chunkRequests).toEqual(["/chunk-v1.js", "/chunk-v2.js"]);
     expect(await page.evaluate(() => sessionStorage.getItem("fixture:reloads"))).toBe("1");
 
-    // A second genuinely failed import must reach the app, instead of
-    // starting another reload in this tab.
+    // Deploy v2 differs from the ID recorded at the first reload, so one fresh
+    // reload is allowed. After that, a persistent miss on v2 stays in-app.
+    await Promise.all([
+      page.waitForEvent("framenavigated", (frame) => frame === page.mainFrame()),
+      page.getByRole("button", { name: "Load missing chunk" }).click(),
+    ]);
+    await expect(page.locator('meta[name="deploy-id"]')).toHaveAttribute("content", "v2");
+    await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
+    expect(await page.evaluate(() => sessionStorage.getItem("fixture:reloads"))).toBe("2");
+    expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("chunk-reload:deploy")))).toEqual({
+      previous: "v1",
+      next: "v2",
+    });
+
+    const afterFreshReload = navigations.length;
     await page.getByRole("button", { name: "Load missing chunk" }).click();
     await expect(page.locator("output")).toHaveText("Chunk could not load");
-    expect(navigations.slice(beforeFailure)).toEqual([`${origin}/`]);
-    expect(chunkRequests).toEqual(["/chunk-v1.js", "/chunk-v2.js", "/permanently-missing.js"]);
-    expect(await page.evaluate(() => sessionStorage.getItem("fixture:reloads"))).toBe("1");
+    expect(navigations.slice(afterFreshReload)).toEqual([]);
+    expect(chunkRequests).toEqual([
+      "/chunk-v1.js",
+      "/chunk-v2.js",
+      "/permanently-missing.js",
+      "/permanently-missing.js",
+    ]);
+    expect(await page.evaluate(() => sessionStorage.getItem("fixture:reloads"))).toBe("2");
   } finally {
     await page.close();
     await new Promise((resolve) => server.close(resolve));

@@ -100,6 +100,23 @@ export interface ReloadOnceOverrides {
   storageKey?: string;
 }
 
+/**
+ * @internal Not part of the public API. Used by chunk-reload/sw.
+ * True when the one-reload guard is unset, or when the current deploy ID
+ * differs from the ID recorded at the last reload (a fresh deploy).
+ */
+export function isReloadGuardOpen(overrides?: ReloadOnceOverrides): boolean {
+  try {
+    const onceKey = overrides?.storageKey || ONCE_KEY;
+    if (!sessionStorage.getItem(onceKey)) return true;
+    const previous = previousDeployId();
+    const next = overrides?.deployId?.trim() || readDeployId();
+    return next != null && next !== previous;
+  } catch {
+    return false;
+  }
+}
+
 /** @internal Not part of the public API. Used by chunk-reload/react. */
 export function reloadOnce(
   error: unknown,
@@ -117,9 +134,13 @@ export function reloadOnce(
   let next: string | null;
   try {
     const onceKey = overrides?.storageKey || ONCE_KEY;
-    if (sessionStorage.getItem(onceKey)) return false;
     previous = previousDeployId();
     next = overrides?.deployId?.trim() || readDeployId();
+    // Block when the once flag is set and the deploy ID is unchanged or absent.
+    // A new non-empty deploy ID unlocks one fresh reload for this tab.
+    if (sessionStorage.getItem(onceKey) && (next == null || next === previous)) {
+      return false;
+    }
     sessionStorage.setItem(DEPLOY_KEY, JSON.stringify({ previous, next }));
     sessionStorage.setItem(onceKey, "1");
   } catch {

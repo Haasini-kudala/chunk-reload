@@ -19,8 +19,10 @@ When a chunk-load failure reaches `window` as `error`, `unhandledrejection`, or
 
 - If `chunk-reload:once` is not set, it writes `chunk-reload:deploy`, sets
   `chunk-reload:once` to `1`, and calls `location.reload()`.
-- If `chunk-reload:once` is already set, it does nothing, so the tab never
-  reloads in a loop.
+- If `chunk-reload:once` is already set and the current deploy ID is unchanged
+  (or absent), it does nothing, so the tab never reloads in a loop.
+- If the current deploy ID is non-empty and differs from the ID recorded at the
+  last reload, one fresh reload is allowed for that deploy.
 
 Both keys live in `sessionStorage`, which belongs to the tab and survives
 reloads and bfcache restores within that tab. See the

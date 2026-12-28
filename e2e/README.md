@@ -39,5 +39,10 @@ chunk missing from the same deploy on both attempts.
 The Vite deploy-swap fixture builds two real production bundles using
 `chunk-reload/vite`, then switches the local server's document root. It verifies
 the stale hashed chunk's 404 and `vite:preloadError`, one reload into the new
-deploy ID, a successful retry, and a subsequent genuinely missing chunk
-that reaches the app's error handler without reloading again.
+deploy ID, a successful retry, one fresh reload when a later miss happens on the
+new deploy ID, and then a persistent miss on that same deploy that reaches the
+app's error handler without reloading again.
+
+`chunk-reload.spec.js` also covers multi-deploy transitions with injected
+`<meta name="deploy-id">` values (deploy-1 to deploy-2 to deploy-3) and confirms
+an unchanged deploy ID still blocks a second reload.

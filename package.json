@@ -122,6 +122,7 @@
     "build": "tsc",
     "prepare": "tsc",
     "prepublishOnly": "npm test",
+    "smoke:pack": "node scripts/smoke-pack.mjs",
     "test": "npm run build && node --test test/*.test.ts"
   },
   "publishConfig": {

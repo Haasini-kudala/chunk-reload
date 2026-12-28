@@ -500,7 +500,8 @@ Click "Simulate missing chunk". The page reloads once.
 
 v0 listens for a failed chunk and reloads one time. It does not add telemetry; the Vite plugin is opt-in.
 
-One reload only covers a tab one deploy behind.
+One reload covers a tab that is one deploy behind. A later deploy with a new
+deploy ID allows one fresh reload; the same ID (or no ID) keeps loop prevention.
 
 ## Behavior
 
@@ -516,7 +517,8 @@ One reload only covers a tab one deploy behind.
     or `Importing a module script failed`.
   - **Vite CSS preload errors:** a message containing `Unable to preload CSS for`.
 - Before reload, stores previous and next deploy ids as JSON in sessionStorage under `chunk-reload:deploy`
-- If `chunk-reload:once` is already set, it does not reload again
+- If `chunk-reload:once` is already set, it does not reload again unless the
+  current deploy ID is non-empty and differs from the ID recorded at the last reload
 - If `window` is missing (SSR), `installChunkReload` returns a no-op function without attaching listeners
 - `installChunkReload()` returns an uninstall function that removes the three listeners so it can be cleanly detached or reinstalled
 - The matched message substrings are re-exported from the package root as read-only `CHUNK_LOAD_MESSAGES`

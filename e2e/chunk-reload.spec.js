@@ -35,3 +35,100 @@ for (const { name, status, persistent } of scenarios) {
     expect(chunkLoads).toEqual([1, 2]);
   });
 }
+
+async function injectDeployMeta(page, deployIdForServe) {
+  let htmlServes = 0;
+  await page.route("**/", async (route) => {
+    const request = route.request();
+    if (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) {
+      return route.continue();
+    }
+    htmlServes += 1;
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      '<meta charset="utf-8">',
+      `<meta charset="utf-8">\n  <meta name="deploy-id" content="${deployIdForServe(htmlServes)}">`,
+    );
+    return route.fulfill({
+      status: response.status(),
+      headers: { ...response.headers(), "content-type": "text/html" },
+      body,
+    });
+  });
+}
+
+test("a new deploy ID allows one fresh reload across deploy-1 -> deploy-2 -> deploy-3", async ({ page }) => {
+  let navigations = 0;
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations++;
+  });
+
+  await injectDeployMeta(page, (serve) =>
+    serve === 1 ? "deploy-1" : serve === 2 ? "deploy-2" : "deploy-3",
+  );
+
+  await page.route("**/assets/lazy-*.js", (route) => {
+    if (navigations === 1) {
+      return route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
+    }
+    return route.continue();
+  });
+
+  // Second failure after deploy-2 succeeds: a separate missing module.
+  await page.route("**/assets/second-fail.js", (route) =>
+    route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" }),
+  );
+
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.locator("output")).toHaveText("Loaded the lazy chunk");
+  await expect(page.locator('meta[name="deploy-id"]')).toHaveAttribute("content", "deploy-2");
+  expect(navigations).toBe(2);
+  expect(await page.evaluate(() => performance.getEntriesByType("navigation")[0].type)).toBe("reload");
+  expect(await page.evaluate(() => sessionStorage.getItem("chunk-reload:once"))).toBe("1");
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("chunk-reload:deploy")))).toEqual({
+    previous: null,
+    next: "deploy-1",
+  });
+
+  // Leave the rejection unhandled so the global listener can see it.
+  await Promise.all([
+    page.waitForEvent("framenavigated", (frame) => frame === page.mainFrame()),
+    page.evaluate(() => {
+      void import("/assets/second-fail.js");
+    }),
+  ]);
+  await expect(page.locator("output")).toHaveText("Loaded the lazy chunk");
+  await expect(page.locator('meta[name="deploy-id"]')).toHaveAttribute("content", "deploy-3");
+  expect(navigations).toBe(3);
+  expect(await page.evaluate(() => performance.getEntriesByType("navigation")[0].type)).toBe("reload");
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("chunk-reload:deploy")))).toEqual({
+    previous: "deploy-1",
+    next: "deploy-2",
+  });
+});
+
+test("unchanged deploy ID on a persistent failure does not reload a second time", async ({ page }) => {
+  let navigations = 0;
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations++;
+  });
+
+  await injectDeployMeta(page, () => "deploy-1");
+
+  await page.route("**/assets/lazy-*.js", (route) =>
+    route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" }),
+  );
+
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.locator("output")).toHaveText("Chunk could not load");
+  await expect(page.locator('meta[name="deploy-id"]')).toHaveAttribute("content", "deploy-1");
+  expect(await page.evaluate(() => performance.getEntriesByType("navigation")[0].type)).toBe("reload");
+  expect(navigations).toBe(2);
+  expect(await page.evaluate(() => sessionStorage.getItem("chunk-reload:once"))).toBe("1");
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("chunk-reload:deploy")))).toEqual({
+    previous: null,
+    next: "deploy-1",
+  });
+});
+
+
