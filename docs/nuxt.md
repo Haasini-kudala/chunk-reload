@@ -2,7 +2,9 @@
 
 A tab opened before a deployment can ask for a page or component chunk that no
 longer exists. Nuxt reports that failure through its `app:chunkError` hook.
-`chunk-reload/nuxt` listens there and gives the tab one reload.
+`chunk-reload/nuxt` listens there and gives the tab one reload. The helper
+shares the one-reload guard and options of the global installer, returns a
+cleanup function, and adds no dependencies.
 
 The examples were type-checked and built with Nuxt 4.7.1 and 3.21.11.
 

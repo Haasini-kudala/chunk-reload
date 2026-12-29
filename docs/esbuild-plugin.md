@@ -29,7 +29,8 @@ it only if you want to use the injected ID instead.
 
 The plugin only runs with `bundle: true` and the browser platform (also
 the default if you omit `platform`). It leaves Node and neutral builds
-alone. For SSR, add it to the client build, not the server build.
+alone. For SSR, add it to the client build, not the server build. The plugin
+supports esbuild 0.17 and newer, which stays an optional peer dependency.
 
 ## Choose a deploy ID
 

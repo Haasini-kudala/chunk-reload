@@ -100,3 +100,11 @@ When the browser reports an HTML MIME type for a missing `/_next/static/chunks/*
 3. Open the lazy route in the old tab and verify one automatic reload. Leave a chunk broken in the resulting page to confirm the adapter stops retrying in that tab and the App Router fallback or Pages Router error behavior stays available.
 
 If the tab cannot write to session storage, the adapter skips automatic recovery. Verify with a fresh tab when repeating the experiment.
+
+## Peer dependency notes
+
+Both helpers share the global installer's one-reload guard and accept its
+`match` and `onBeforeReload` options. The adapter does not import Next.js or
+React at runtime. The examples were tested with Next.js 13.4 and 16.5. Next.js
+is an optional peer; older Next.js projects can continue using the core package
+without this adapter.

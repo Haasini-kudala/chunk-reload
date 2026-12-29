@@ -7,7 +7,8 @@ Issues and pull requests are welcome at https://github.com/jeeem/chunk-reload.
 3. Do not add a backend.
 4. Do not add telemetry.
 5. Keep changes small.
-6. A pull request should say what changed and how it was tested.
+6. Keep `README.md` short. Put setup, options, behavior, and reference detail in topic-specific files under `docs/`. Reuse or extend an existing doc instead of duplicating it.
+7. A pull request should say what changed and how it was tested.
 
 ## Contributor Rules
 

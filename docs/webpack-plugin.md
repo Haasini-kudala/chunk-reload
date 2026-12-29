@@ -61,7 +61,7 @@ the plugin is adding the listener. To keep custom listener options, use
 
 Without either supported HTML plugin, the installer is still prepended by
 default, but no tag is generated. Supply the deploy ID in the HTML your
-server or template renders. See the [manual setup](../README.md#where-it-runs).
+server or template renders. See the [manual setup](deploy-id.md).
 
 ## Multiple entries on one page
 
