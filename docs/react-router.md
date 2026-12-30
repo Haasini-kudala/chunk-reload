@@ -1,6 +1,6 @@
 # React Router: recover lazy routes in an `errorElement`
 
-React Router v6 and v7 catch a route chunk that fails to load. The error goes to the nearest `errorElement` (or route `ErrorBoundary`), where `useRouteError()` returns it. It does not have to reach `window.onerror` or `unhandledrejection`, so `installChunkReload()` alone can miss it. `handleRouteChunkError` from `chunk-reload/react-router` covers that case.
+React Router v6 and v7 catch a route chunk that fails to load. The error goes to the nearest `errorElement` (or route `ErrorBoundary`), where `useRouteError()` returns it. It does not have to reach `window.onerror` or `unhandledrejection`, so `installChunkReload()` alone can miss it. `handleRouteChunkError` from `chunk-reload/react-router` covers that case. The adapter adds no runtime dependencies.
 
 This guide is for data routers, such as `createBrowserRouter` with `RouterProvider`. React Router v7 framework mode loads route modules itself and reloads the page when one fails, so those failures do not reach your error boundary.
 

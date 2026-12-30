@@ -14,6 +14,7 @@ function checkImports(cwd, lines) {
 
 const cases = [
   { name: "no-vite", vite: null },
+  { name: "vue-router-4", vueRouter: true, dependencies: ["vue-router@4"] },
   { name: "vite-5", vite: "5" },
   { name: "vite-6", vite: "6" },
   { name: "vite-7", vite: "7" },
@@ -94,7 +95,7 @@ try {
       checkImports(dir, [
         'import assert from "node:assert/strict";',
         'import { ChunkReloadRspackPlugin } from "chunk-reload/rspack";',
-        'for (const peer of ["@rspack/core", "webpack", "html-webpack-plugin"]) {',
+        'for (const peer of ["@rspack/core", "webpack", "html-webpack-plugin", "vue-router"]) {',
         '  assert.throws(() => import.meta.resolve(peer), { code: "ERR_MODULE_NOT_FOUND" });',
         '}',
         'assert.equal(typeof new ChunkReloadRspackPlugin().apply, "function");',
@@ -152,6 +153,19 @@ try {
         'assert.equal(typeof offNext, "function");',
         "offNext();",
         "offNext();",
+      ]);
+    }
+
+    if (scenario.vueRouter) {
+      checkImports(dir, [
+        'import assert from "node:assert/strict";',
+        'import { createMemoryHistory, createRouter } from "vue-router";',
+        'import { installVueRouterChunkReload } from "chunk-reload/vue";',
+        "const router = createRouter({ history: createMemoryHistory(), routes: [] });",
+        'router.onError = () => assert.fail("unexpected Vue Router SSR subscription");',
+        "const offVue = installVueRouterChunkReload(router);",
+        'assert.equal(typeof offVue, "function");',
+        "offVue();",
       ]);
     }
 
@@ -226,6 +240,16 @@ try {
             'const config: Configuration = { plugins: [chunkReloadWebpackPlugin(), new ChunkReloadRspackPlugin(rspackOptions)] };',
           ].join("\n")
         : "";
+      const vueRouterCheck = scenario.vueRouter
+        ? [
+            'import type { Router } from "vue-router";',
+            'import { installVueRouterChunkReload } from "chunk-reload/vue";',
+            "declare const router: Router;",
+            "const stopVue: () => void = installVueRouterChunkReload(router);",
+            "stopVue();",
+            "installVueRouterChunkReload(router, { onBeforeReload() {} });",
+          ]
+        : [];
       writeFileSync(
         join(dir, "check.ts"),
         [
@@ -293,6 +317,7 @@ try {
           "const angularHandler: { handleError(error: unknown): void } =",
           "  createAngularChunkErrorHandler(angularOptions);",
           'angularHandler.handleError(new Error("boom"));',
+          ...vueRouterCheck,
           "",
         ].join("\n") + webpackCheck,
       );

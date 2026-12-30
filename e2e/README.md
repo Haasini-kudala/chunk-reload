@@ -20,7 +20,30 @@ visit must recover on one reload, while a persistent 404 must reach the app's
 error handler instead of reloading again. No browser dependencies are needed
 for the root `npm test`.
 
+`react-recovery.spec.js` runs a local React fixture from `react-app/` on the
+same Vite preview server. A 404 from a `React.lazy` import triggers one reload
+through `ChunkReloadBoundary` from `chunk-reload/react`. The second document
+must render the lazy component or, for a persistent 404, the boundary fallback.
+
 The Webpack fixture builds production bundles with `chunk-reload/webpack` and
 `html-webpack-plugin`, then switches a local server from one output directory
 to the other. It checks the actual 404, the one reload and successful retry,
 and separately tests a chunk missing from the same deploy on both attempts.
+
+The esbuild fixture builds two code-split production bundles with
+`chunk-reload/esbuild`, then switches a local server from one output
+directory to the other. It checks the stale hashed chunk's 404, the one
+reload into the new deploy ID and successful retry, and separately tests a
+chunk missing from the same deploy on both attempts.
+
+The Vite deploy-swap fixture builds two real production bundles using
+`chunk-reload/vite`, then switches the local server's document root. It verifies
+the stale hashed chunk's 404 and `vite:preloadError`, one reload into the new
+deploy ID, a successful retry, one fresh reload when a later miss happens on the
+new deploy ID, and then a persistent miss on that same deploy that reaches the
+app's error handler without reloading again.
+
+`chunk-reload.spec.js` also covers multi-deploy transitions with injected
+`<meta name="deploy-id">` values (deploy-1 to deploy-2 to deploy-3), confirms an
+unchanged deploy ID still blocks a second reload, and checks that a v1 to v2 to
+v1 blue/green ping-pong stops after two reloads.

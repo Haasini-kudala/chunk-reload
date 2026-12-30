@@ -72,7 +72,8 @@ calling `init()`. A non-empty meta tag takes precedence. You can reuse the
 release identifier you give SvelteKit (`kit.version.name` in SvelteKit 2, or
 `version.name` in the `sveltekit(...)` Vite plugin options in SvelteKit 3).
 That setting alone does not put the ID in either place. The ID records which
-build was running; changing it does not clear the one-reload guard.
+build was running; a new non-empty ID allows one fresh reload, and the same ID
+never reloads twice in that tab.
 
 The [Vite plugin](vite-plugin.md) injects metadata into Vite-built HTML, not
 server-rendered SvelteKit documents. If your build uses that HTML

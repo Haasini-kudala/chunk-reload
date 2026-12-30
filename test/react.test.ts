@@ -134,6 +134,7 @@ test("ChunkReloadBoundary reloads once on a chunk error and renders nothing mean
 
 test("ChunkReloadBoundary shows the fallback instead of looping when a reload already ran", (t) => {
   const env = setup(t);
+  // No deploy ID is configured, so the once flag alone must block another reload.
   env.store.set("chunk-reload:once", "1");
   const received: unknown[] = [];
   const error = chunkError();

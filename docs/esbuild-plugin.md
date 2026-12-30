@@ -29,7 +29,8 @@ it only if you want to use the injected ID instead.
 
 The plugin only runs with `bundle: true` and the browser platform (also
 the default if you omit `platform`). It leaves Node and neutral builds
-alone. For SSR, add it to the client build, not the server build.
+alone. For SSR, add it to the client build, not the server build. The plugin
+supports esbuild 0.17 and newer, which stays an optional peer dependency.
 
 ## Choose a deploy ID
 
@@ -88,6 +89,7 @@ and installer calls untouched.
    entry script. Trigger the dynamic import and let the rejection reach the
    window. The tab should reload once.
 3. In the same tab, inspect `sessionStorage.getItem("chunk-reload:once")`
-   (it should be `"1"`). Trigger the missing import again. The failure is
-   still visible, but there should be no second reload. A new deploy ID
-   does not clear that guard.
+   (it should be `"1"`). Trigger the missing import again while the deploy ID
+   is unchanged. The failure is still visible, but there should be no second
+   reload. A later page with a new deploy ID is allowed one fresh reload; the
+   same ID never reloads twice in that tab.

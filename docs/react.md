@@ -1,7 +1,8 @@
 # Use chunk-reload with React
 
-In a React 18 or 19 app, install a version of `chunk-reload` that exports
-`chunk-reload/react`. The adapter uses your app's existing React dependency. Use
+`chunk-reload/react` needs React 18 or newer. `react` is an optional peer
+dependency, so the core package and `chunk-reload/install` still have no
+dependencies. The adapter uses your app's existing React dependency. Use
 `useChunkReload` for failed chunk loads that reach browser events and
 `ChunkReloadBoundary` for failed lazy imports that React catches during
 rendering.

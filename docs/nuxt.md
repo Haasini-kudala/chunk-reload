@@ -2,7 +2,9 @@
 
 A tab opened before a deployment can ask for a page or component chunk that no
 longer exists. Nuxt reports that failure through its `app:chunkError` hook.
-`chunk-reload/nuxt` listens there and gives the tab one reload.
+`chunk-reload/nuxt` listens there and gives the tab one reload. The helper
+shares the one-reload guard and options of the global installer, returns a
+cleanup function, and adds no dependencies.
 
 The examples were type-checked and built with Nuxt 4.7.1 and 3.21.11.
 
@@ -100,9 +102,11 @@ both still reloads the page once. Only the listener that starts the reload runs 
 
 ## Identify the deployment
 
-A deploy ID records which build was running. It is optional, and changing it does
-not clear the one-reload guard. Set `DEPLOY_ID` in CI to a commit SHA or release ID
-when you run `nuxt build`, and render it as a meta tag from `nuxt.config.ts`:
+A deploy ID records which build was running. It is optional. A new non-empty ID
+allows one fresh reload for that deploy; the same ID never reloads twice in the
+tab, and no ID keeps one reload per tab session. Set `DEPLOY_ID` in CI to a
+commit SHA or release ID when you run `nuxt build`, and render it as a meta tag
+from `nuxt.config.ts`:
 
 ```ts
 const deployId = process.env.DEPLOY_ID

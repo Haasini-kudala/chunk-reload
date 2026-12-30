@@ -1,6 +1,6 @@
 {
   "name": "chunk-reload",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Reload a browser tab once when a JavaScript chunk 404s after a deploy.",
   "type": "module",
   "license": "MIT",
@@ -122,6 +122,7 @@
     "build": "tsc",
     "prepare": "tsc",
     "prepublishOnly": "npm test",
+    "smoke:pack": "node scripts/smoke-pack.mjs",
     "test": "npm run build && node --test test/*.test.ts"
   },
   "publishConfig": {

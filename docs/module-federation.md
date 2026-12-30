@@ -70,7 +70,7 @@ installChunkReload({
 
 When using this manual call, pass `{ install: false }` to `chunkReloadWebpackPlugin()` or `new ChunkReloadRspackPlugin()` to keep the deploy ID tag and let the bootstrap supply the listener options. The custom matcher runs only when built-in detection misses the error. Keep your application's normal error handling for remote initialization, shared dependency, and other failures.
 
-The first matching failure writes the `chunk-reload:once` guard to `sessionStorage` before reloading. Later failures in the same tab cannot trigger another automatic reload while the guard is set. If a remote is down or the entry still points to missing assets, show your normal error or retry UI. Reload is also skipped if session storage is unavailable.
+Before reloading, the listener writes the `chunk-reload:once` guard to `sessionStorage`. The host's deploy ID controls whether another reload is allowed. A remote-only deploy keeps the same host ID, so a second failure on that host ID cannot trigger another automatic reload. A later host deploy with a new ID can recover once more. See [Behavior](behavior.md) for the guard details. If a remote is down or the entry still points to missing assets, show your normal error or retry UI. Reload is skipped if session storage is unavailable.
 
 ## Cache entries and chunks separately
 
