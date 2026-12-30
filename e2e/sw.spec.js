@@ -6,7 +6,7 @@ const html = await readFile(new URL("./sw-app/index.html", import.meta.url), "ut
 const worker = await readFile(new URL("./sw-app/worker.js", import.meta.url), "utf8");
 const packageDir = new URL(".", import.meta.resolve("chunk-reload/sw"));
 
-test("a Service Worker update recovers a stale chunk once", async ({ page }) => {
+test("a Service Worker recovers from chunk failures once per deploy", async ({ page }) => {
   let deploy = "v1";
   let documentAvailable = true;
   const skipWaitingMessages = [];
@@ -112,6 +112,21 @@ test("a Service Worker update recovers a stale chunk once", async ({ page }) => 
     expect(newChunk.status()).toBe(200);
     await expect(page.locator("output")).toHaveText("v2");
 
+    // The v1 failure used v1's guard. A miss on v2 gets its own recovery
+    // attempt, even when the active worker and the document stay on v2.
+    const [firstMiss] = await Promise.all([
+      page.waitForResponse(response => response.url() === `${url}/missing.js`),
+      page.waitForEvent("framenavigated", frame => frame === page.mainFrame()),
+      page.locator("#missing").click(),
+    ]);
+    expect(firstMiss.status()).toBe(404);
+    await expect(meta).toHaveAttribute("content", "v2");
+    await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
+    expect(await page.evaluate(() => sessionStorage.getItem("fixture:update-calls"))).toBe("2");
+    expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("chunk-reload:deploy"))))
+      .toEqual({ previous: "v1", next: "v2" });
+    expect(skipWaitingMessages).toEqual(["v2"]);
+
     const [missingChunk, outcome] = await Promise.all([
       page.waitForResponse(response => response.url() === `${url}/missing.js`),
       page.evaluate(() => new Promise(resolve => {
@@ -122,8 +137,8 @@ test("a Service Worker update recovers a stale chunk once", async ({ page }) => 
     ]);
     expect(missingChunk.status()).toBe(404);
     expect(outcome).toContain("Failed to fetch dynamically imported module");
-    expect(await page.evaluate(() => sessionStorage.getItem("fixture:update-calls"))).toBe("1");
-    expect(navigations).toBe(1);
+    expect(await page.evaluate(() => sessionStorage.getItem("fixture:update-calls"))).toBe("2");
+    expect(navigations).toBe(2);
   } finally {
     allowActivation();
     await new Promise(resolve => server.close(resolve));

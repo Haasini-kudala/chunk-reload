@@ -51,4 +51,6 @@ The plugin does nothing in the dev server or SSR build. A library build with
 no HTML entry has no page to inject into. For SSR apps that render their own
 HTML, supply the deploy-ID meta tag in the rendered document and import
 `"chunk-reload/install"` from the browser entry, not the server entry. See
-the [manual deploy ID example](../README.md#where-it-runs).
+the [manual deploy ID example](deploy-id.md).
+
+The Vite integration adds no runtime dependency to the core package.

@@ -76,9 +76,11 @@ in development too if you don't want recovery there.
    `sessionStorage.getItem("chunk-reload:once")` for `"1"`. The ID passed
    to the hook was `A`: it came from the failing page, not the new response.
 4. Before triggering the lazy import on B, make its chunk return 404 too.
-   Trigger it. The failure should now stay visible without another reload:
-   the guard is per tab, not per deploy ID. If session storage can't be read
-   or written, even the first automatic reload is skipped to avoid a loop.
+   Trigger it. Because B is a new deploy ID for this tab, one fresh reload is
+   allowed. After that, a persistent failure on the same deploy ID stays visible
+   without another reload. Alternating back to A's ID also stays blocked. If
+   session storage can't be read or written, even the first automatic reload is
+   skipped to avoid a loop.
 
 For shared runtime and multi-entry setups, see the [Webpack plugin
 guide](webpack-plugin.md). See [CDN caching](cdn-caching.md) for real

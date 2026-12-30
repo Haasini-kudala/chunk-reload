@@ -148,11 +148,17 @@ in SSR, and returns a function that removes the hook.
 
 ## SvelteKit
 
-Add this import at the top of `src/hooks.client.ts`.
+In `src/hooks.client.ts`, prefer the SvelteKit adapter (SvelteKit 2.10 or later)
+instead of a separate global installer:
 
 ```ts
-import "chunk-reload/install"
+import { createSvelteKitHooks } from "chunk-reload/svelte"
+
+export const { init, handleError } = createSvelteKitHooks()
 ```
+
+See the [SvelteKit guide](sveltekit.md) for composing existing hooks,
+`reloadOnError`, and deploy IDs.
 
 ## Angular
 

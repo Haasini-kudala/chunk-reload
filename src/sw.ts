@@ -1,5 +1,5 @@
 import { isChunkLoadFailure } from "./detect.js";
-import { reloadOnce } from "./install.js";
+import { isReloadGuardOpen, reloadOnce } from "./install.js";
 import type { ChunkReloadOptions } from "./install.js";
 
 export interface UpdateServiceWorkersOptions {
@@ -15,7 +15,6 @@ export interface ServiceWorkerChunkReloadOptions
   extends ChunkReloadOptions,
     UpdateServiceWorkersOptions {}
 
-const ONCE_KEY = "chunk-reload:once";
 const DEFAULT_SKIP_WAITING = { type: "SKIP_WAITING" };
 
 function matchesChunkError(error: unknown, options?: ChunkReloadOptions): boolean {
@@ -28,11 +27,7 @@ function matchesChunkError(error: unknown, options?: ChunkReloadOptions): boolea
 }
 
 function canReload(): boolean {
-  try {
-    return !sessionStorage.getItem(ONCE_KEY);
-  } catch {
-    return false;
-  }
+  return isReloadGuardOpen();
 }
 
 /** Check active Service Worker registrations for updates and ask any waiting worker to activate. */

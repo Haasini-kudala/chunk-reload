@@ -73,8 +73,18 @@ test("a stale Vite production chunk reloads into the new deploy only once", asyn
     await page.getByRole("button", { name: "Load", exact: true }).click();
     await expect(page.locator("output")).toHaveText(b.id);
 
-    // A different chunk really is absent in B. Its rejected import reaches
-    // the app instead of being swallowed or causing another navigation.
+    // Deploy B differs from the ID recorded at the first reload, so one fresh
+    // reload is allowed. After that, a persistent miss on B stays in-app.
+    await Promise.all([
+      page.waitForEvent("framenavigated", frame => frame === page.mainFrame()),
+      page.locator("#missing").click(),
+    ]);
+    await expect(meta).toHaveAttribute("content", b.id);
+    await expect(body).toHaveAttribute("data-ready", "true");
+    expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("chunk-reload:deploy"))))
+      .toEqual({ previous: a.id, next: b.id });
+    expect(await page.evaluate(() => sessionStorage.getItem("vite-preload-events"))).toBe("2");
+
     const outcome = await page.evaluate(() => new Promise(resolve => {
       window.navigation.addEventListener("navigate", () => resolve("navigated"), { once: true });
       const observer = new MutationObserver(() => {
@@ -87,11 +97,12 @@ test("a stale Vite production chunk reloads into the new deploy only once", asyn
       document.querySelector("#missing").click();
     }));
     expect(outcome).toBe("rejected");
-    expect(await page.evaluate(() => sessionStorage.getItem("vite-preload-events"))).toBe("2");
+    expect(await page.evaluate(() => sessionStorage.getItem("vite-preload-events"))).toBe("3");
     expect(requests.filter(r => ["/", "/" + a.lazy, "/" + b.lazy, "/" + b.missing].includes(r.path))).toEqual([
       { path: "/", status: 200 }, { path: "/" + a.lazy, status: 404 },
       { path: "/", status: 200 }, { path: "/" + b.lazy, status: 200 },
       { path: "/" + b.missing, status: 404 },
+      { path: "/", status: 200 }, { path: "/" + b.missing, status: 404 },
     ]);
   } finally {
     await new Promise(resolve => server.close(resolve));
